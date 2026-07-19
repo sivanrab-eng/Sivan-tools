@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>פגישה + תזכורות</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Assistant:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #14121c;
+    --surface: #1e1b28;
+    --surface-2: #262232;
+    --edge: #35304a;
+    --text: #f1ece4;
+    --muted: #948da3;
+    --amber: #e8a355;
+    --teal: #5fc7ae;
+    --amber-dim: #a97a4a;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background: radial-gradient(120% 140% at 50% -10%, #221d30 0%, #14121c 55%);
+    color: var(--text);
+    font-family: 'Assistant', sans-serif;
+    min-height: 100vh;
+    display:flex;
+    justify-content:center;
+    padding: 28px 16px 60px;
+  }
+  .app{
+    width:100%;
+    max-width: 440px;
+  }
+  header{
+    text-align:center;
+    margin-bottom: 22px;
+  }
+  header .eyebrow{
+    font-size: 13px;
+    letter-spacing: 1px;
+    color: var(--teal);
+    font-weight:600;
+    margin-bottom: 6px;
+  }
+  h1{
+    font-family: 'Frank Ruhl Libre', serif;
+    font-weight: 700;
+    font-size: 30px;
+    margin: 0;
+    line-height: 1.25;
+  }
+  .card{
+    background: var(--surface);
+    border: 1px solid var(--edge);
+    border-radius: 18px;
+    padding: 22px 20px;
+    box-shadow: 0 20px 40px -20px rgba(0,0,0,0.6);
+  }
+  .field{
+    margin-bottom: 16px;
+  }
+  label{
+    display:block;
+    font-size: 13.5px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+  input[type="text"], input[type="date"], input[type="time"]{
+    width:100%;
+    background: var(--surface-2);
+    border: 1px solid var(--edge);
+    border-radius: 10px;
+    padding: 12px 14px;
+    color: var(--text);
+    font-size: 16px;
+    font-family: inherit;
+    outline: none;
+  }
+  input:focus, textarea:focus{
+    border-color: var(--teal);
+    box-shadow: 0 0 0 3px rgba(95,199,174,0.18);
+  }
+  textarea{
+    width:100%;
+    min-height: 118px;
+    background: var(--surface-2);
+    border: 1px solid var(--edge);
+    border-radius: 10px;
+    padding: 12px 14px;
+    color: var(--text);
+    font-size: 15.5px;
+    font-family: inherit;
+    outline: none;
+    resize: vertical;
+    line-height: 1.5;
+  }
+  .parsed-box{
+    margin-top: 4px;
+  }
+  .parsed-box.hidden{
+    display:none;
+  }
+  .parsed-title{
+    font-size: 13px;
+    color: var(--teal);
+    font-weight: 700;
+    margin: 4px 0 12px;
+  }
+  .row2{
+    display:flex;
+    gap: 12px;
+  }
+  .row2 > .field{
+    flex:1;
+  }
+
+  /* perforated ticket divider */
+  .tear{
+    position: relative;
+    height: 1px;
+    margin: 22px -20px 20px;
+    border-top: 2px dashed var(--edge);
+  }
+  .tear::before, .tear::after{
+    content:'';
+    position:absolute;
+    top:-11px;
+    width:22px;
+    height:22px;
+    border-radius:50%;
+    background: var(--bg);
+  }
+  .tear::before{ right:-11px; }
+  .tear::after{ left:-11px; }
+
+  .reminders-title{
+    font-size: 13px;
+    color: var(--amber);
+    font-weight: 700;
+    letter-spacing: .5px;
+    margin-bottom: 12px;
+  }
+  .reminder-preview{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background: var(--surface-2);
+    border: 1px solid var(--edge);
+    border-radius: 10px;
+    padding: 11px 14px;
+    margin-bottom: 10px;
+    font-size: 14.5px;
+  }
+  .reminder-preview .label{ color: var(--muted); margin:0; font-weight:500; }
+  .reminder-preview .time{ font-weight:700; color: var(--text); font-family: inherit; }
+  .reminder-preview.empty{ color: var(--muted); justify-content:center; font-size:13.5px; }
+
+  .actions{
+    margin-top: 20px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  button{
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    border-radius: 12px;
+    padding: 14px;
+    border: none;
+    cursor: pointer;
+    transition: transform .08s ease, opacity .15s ease;
+  }
+  button:active{ transform: scale(0.98); }
+  .btn-primary{
+    background: var(--amber);
+    color: #201408;
+  }
+  .btn-primary:disabled{
+    background: var(--surface-2);
+    color: var(--muted);
+    cursor: not-allowed;
+  }
+  .btn-secondary{
+    background: transparent;
+    border: 1px solid var(--edge);
+    color: var(--text);
+  }
+  .note{
+    margin-top: 16px;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+    background: var(--surface-2);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .note b{ color: var(--teal); }
+  .toast{
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--teal);
+    color: #0e2420;
+    font-weight: 700;
+    padding: 12px 20px;
+    border-radius: 30px;
+    font-size: 14.5px;
+    opacity: 0;
+    transition: opacity .25s ease, transform .25s ease;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .toast.show{
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  @media (prefers-reduced-motion: reduce){
+    button, .toast{ transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="eyebrow">כלי אישי</div>
+    <h1>פגישה + תזכורות</h1>
+  </header>
+
+  <div class="card">
+    <div class="field">
+      <label for="pasteArea">הדביקי כאן את פרטי הפגישה</label>
+      <textarea id="pasteArea" placeholder="כותרת: פגישה עם ד&quot;ר...&#10;תאריך: 02/08/2026&#10;שעה: 16:45&#10;מיקום: ..."></textarea>
+    </div>
+
+    <div id="parsedBox" class="parsed-box hidden">
+      <div class="parsed-title">זה מה שהבנתי — אפשר לתקן:</div>
+      <div class="field">
+        <label for="title">כותרת</label>
+        <input type="text" id="title" />
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="date">תאריך</label>
+          <input type="date" id="date" />
+        </div>
+        <div class="field">
+          <label for="time">שעה</label>
+          <input type="time" id="time" />
+        </div>
+      </div>
+      <div class="field">
+        <label for="location">מיקום</label>
+        <input type="text" id="location" />
+      </div>
+    </div>
+
+    <div class="tear"></div>
+
+    <div class="reminders-title">תזכורות אוטומטיות</div>
+    <div id="reminderPreview">
+      <div class="reminder-preview empty">מלאי תאריך ושעה כדי לראות תזכורות</div>
+    </div>
+
+    <div class="actions">
+      <button class="btn-primary" id="downloadBtn" disabled>הורידי ליומן (קובץ ICS)</button>
+      <button class="btn-secondary" id="shareBtn" disabled>שתפי / פתחי ישירות</button>
+    </div>
+
+    <div class="note">
+      הקובץ כולל את הפגישה + שתי תזכורות נפרדות (יום לפני, שעתיים לפני). לאחר ההורדה, פתחי את הקובץ כדי לייבא ליומן.<br>
+      <b>שעון מעורר בטלפון</b> לא ניתן להגדרה אוטומטית מכאן — יש להוסיף ידנית אם רוצים צליל התראה.
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const pasteArea = document.getElementById('pasteArea');
+const parsedBox = document.getElementById('parsedBox');
+const titleEl = document.getElementById('title');
+const dateEl = document.getElementById('date');
+const timeEl = document.getElementById('time');
+const locationEl = document.getElementById('location');
+const previewEl = document.getElementById('reminderPreview');
+const downloadBtn = document.getElementById('downloadBtn');
+const shareBtn = document.getElementById('shareBtn');
+const toastEl = document.getElementById('toast');
+
+const heMonths = { 'ינואר':1,'פברואר':2,'מרץ':3,'אפריל':4,'מאי':5,'יוני':6,'יולי':7,'אוגוסט':8,'ספטמבר':9,'אוקטובר':10,'נובמבר':11,'דצמבר':12 };
+
+function extractAfterLabel(text, labels){
+  const lines = text.split('\n');
+  for(const line of lines){
+    for(const label of labels){
+      const idx = line.indexOf(label);
+      if(idx !== -1){
+        let rest = line.slice(idx + label.length);
+        rest = rest.replace(/^[\s:*\-–]+/, '').replace(/\*+$/, '').trim();
+        if(rest) return rest;
+      }
+    }
+  }
+  return '';
+}
+
+function parseDateToISO(str){
+  if(!str) return '';
+  let m = str.match(/(\d{1,2})[\/.](\d{1,2})[\/.](\d{2,4})/);
+  if(m){
+    let [, d, mo, y] = m;
+    if(y.length === 2) y = '20'+y;
+    return `${y}-${mo.padStart(2,'0')}-${d.padStart(2,'0')}`;
+  }
+  m = str.match(/(\d{1,2})\s*ב?([א-ת]+)\s*(\d{4})/);
+  if(m){
+    const [, d, monthName, y] = m;
+    const monthNum = heMonths[monthName];
+    if(monthNum) return `${y}-${monthNum.toString().padStart(2,'0')}-${d.padStart(2,'0')}`;
+  }
+  return '';
+}
+
+function parseTimeToHHMM(str){
+  if(!str) return '';
+  const m = str.match(/(\d{1,2}):(\d{2})/);
+  if(m) return `${m[1].padStart(2,'0')}:${m[2]}`;
+  return '';
+}
+
+function parsePastedText(){
+  const text = pasteArea.value;
+  if(!text.trim()){
+    parsedBox.classList.add('hidden');
+    updatePreview();
+    return;
+  }
+
+  const titleRaw = extractAfterLabel(text, ['כותרת']);
+  const dateRaw = extractAfterLabel(text, ['תאריך']);
+  const timeRaw = extractAfterLabel(text, ['שעה']);
+  const locationRaw = extractAfterLabel(text, ['מיקום']);
+
+  const dateISO = parseDateToISO(dateRaw) || parseDateToISO(text);
+  const timeHHMM = parseTimeToHHMM(timeRaw) || parseTimeToHHMM(text);
+
+  titleEl.value = titleRaw;
+  if(dateISO) dateEl.value = dateISO;
+  if(timeHHMM) timeEl.value = timeHHMM;
+  locationEl.value = locationRaw;
+
+  parsedBox.classList.remove('hidden');
+  updatePreview();
+}
+
+let parseTimeout;
+pasteArea.addEventListener('input', () => {
+  clearTimeout(parseTimeout);
+  parseTimeout = setTimeout(parsePastedText, 350);
+});
+
+function pad(n){ return n.toString().padStart(2,'0'); }
+
+function formatHeDate(d){
+  const days = ['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+  return `יום ${days[d.getDay()]} ${pad(d.getDate())}/${pad(d.getMonth()+1)} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function getMeetingDate(){
+  if(!dateEl.value || !timeEl.value) return null;
+  const [y,m,d] = dateEl.value.split('-').map(Number);
+  const [hh,mm] = timeEl.value.split(':').map(Number);
+  return new Date(y, m-1, d, hh, mm);
+}
+
+function updatePreview(){
+  const meeting = getMeetingDate();
+  const ready = meeting && titleEl.value.trim();
+  downloadBtn.disabled = !ready;
+  shareBtn.disabled = !ready;
+
+  if(!meeting){
+    previewEl.innerHTML = '<div class="reminder-preview empty">מלאי תאריך ושעה כדי לראות תזכורות</div>';
+    return;
+  }
+  const dayBefore = new Date(meeting.getTime() - 24*60*60*1000);
+  const twoHoursBefore = new Date(meeting.getTime() - 2*60*60*1000);
+
+  previewEl.innerHTML = `
+    <div class="reminder-preview">
+      <span class="label">יום לפני</span>
+      <span class="time">${formatHeDate(dayBefore)}</span>
+    </div>
+    <div class="reminder-preview">
+      <span class="label">שעתיים לפני</span>
+      <span class="time">${formatHeDate(twoHoursBefore)}</span>
+    </div>
+  `;
+}
+
+[titleEl, dateEl, timeEl].forEach(el => el.addEventListener('input', updatePreview));
+
+function icsDate(d){
+  return `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
+}
+
+function escapeICS(str){
+  return (str||'').replace(/([,;])/g, '\\$1');
+}
+
+function buildICS(){
+  const meeting = getMeetingDate();
+  const title = titleEl.value.trim() || 'פגישה';
+  const location = locationEl.value.trim();
+  const dayBefore = new Date(meeting.getTime() - 24*60*60*1000);
+  const twoHoursBefore = new Date(meeting.getTime() - 2*60*60*1000);
+  const meetingEnd = new Date(meeting.getTime() + 60*60*1000);
+  const dayBeforeEnd = new Date(dayBefore.getTime() + 15*60*1000);
+  const twoHoursBeforeEnd = new Date(twoHoursBefore.getTime() + 15*60*1000);
+  const stamp = icsDate(new Date());
+
+  const events = [
+    { uid: 'meeting', start: meeting, end: meetingEnd, summary: title, location, alarms:[1440,120] },
+    { uid: 'reminder-day', start: dayBefore, end: dayBeforeEnd, summary: `תזכורת: ${title} (מחר)`, location:'' },
+    { uid: 'reminder-2h', start: twoHoursBefore, end: twoHoursBeforeEnd, summary: `תזכורת: ${title} (בעוד שעתיים)`, location:'' }
+  ];
+
+  let body = events.map((ev, i) => {
+    let alarms = '';
+    if(ev.alarms){
+      alarms = ev.alarms.map(min => `BEGIN:VALARM\nTRIGGER:-PT${min}M\nACTION:DISPLAY\nDESCRIPTION:${escapeICS(ev.summary)}\nEND:VALARM\n`).join('');
+    }
+    return `BEGIN:VEVENT\nUID:${Date.now()}-${i}@meeting-tool\nDTSTAMP:${stamp}\nDTSTART:${icsDate(ev.start)}\nDTEND:${icsDate(ev.end)}\nSUMMARY:${escapeICS(ev.summary)}\nLOCATION:${escapeICS(ev.location)}\n${alarms}END:VEVENT\n`;
+  }).join('');
+
+  return `BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//meeting-tool//HE\nCALSCALE:GREGORIAN\n${body}END:VCALENDAR`;
+}
+
+function showToast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  setTimeout(() => toastEl.classList.remove('show'), 2200);
+}
+
+downloadBtn.addEventListener('click', () => {
+  const ics = buildICS();
+  const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${(titleEl.value.trim()||'פגישה')}.ics`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('הקובץ ירד — פתחי אותו כדי לייבא ליומן');
+});
+
+shareBtn.addEventListener('click', async () => {
+  const ics = buildICS();
+  const file = new File([ics], `${(titleEl.value.trim()||'פגישה')}.ics`, { type: 'text/calendar' });
+  if(navigator.canShare && navigator.canShare({ files: [file] })){
+    try{
+      await navigator.share({ files: [file], title: titleEl.value.trim() || 'פגישה' });
+    }catch(e){ /* user cancelled */ }
+  } else {
+    downloadBtn.click();
+  }
+});
+
+updatePreview();
+</script>
+</body>
+</html>

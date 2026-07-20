@@ -268,11 +268,6 @@
 
     <div class="tear"></div>
 
-    <div class="reminders-title">תזכורות אוטומטיות</div>
-    <div id="reminderPreview">
-      <div class="reminder-preview empty">מלאי תאריך ושעה כדי לראות תזכורות</div>
-    </div>
-
     <div class="actions">
       <button class="btn-primary" id="gcalBtn" disabled>הוסיפי ל-Google Calendar</button>
       <button class="btn-secondary" id="gcalReminder24Btn" disabled>הוסיפי תזכורת יום לפני (24 שעות)</button>
@@ -297,7 +292,6 @@ const titleEl = document.getElementById('title');
 const dateEl = document.getElementById('date');
 const timeEl = document.getElementById('time');
 const locationEl = document.getElementById('location');
-const previewEl = document.getElementById('reminderPreview');
 const gcalBtn = document.getElementById('gcalBtn');
 const gcalReminder24Btn = document.getElementById('gcalReminder24Btn');
 const gcalReminder2Btn = document.getElementById('gcalReminder2Btn');
@@ -489,24 +483,6 @@ function updatePreview(){
   gcalReminder2Btn.disabled = !ready;
   downloadBtn.disabled = !ready;
   shareBtn.disabled = !ready;
-
-  if(!meeting){
-    previewEl.innerHTML = '<div class="reminder-preview empty">מלאי תאריך ושעה כדי לראות תזכורות</div>';
-    return;
-  }
-  const dayBefore = new Date(meeting.getTime() - 24*60*60*1000);
-  const twoHoursBefore = new Date(meeting.getTime() - 2*60*60*1000);
-
-  previewEl.innerHTML = `
-    <div class="reminder-preview">
-      <span class="label">יום לפני</span>
-      <span class="time">${formatHeDate(dayBefore)}</span>
-    </div>
-    <div class="reminder-preview">
-      <span class="label">שעתיים לפני</span>
-      <span class="time">${formatHeDate(twoHoursBefore)}</span>
-    </div>
-  `;
 }
 
 [titleEl, dateEl, timeEl].forEach(el => el.addEventListener('input', updatePreview));

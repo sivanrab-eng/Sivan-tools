@@ -401,6 +401,17 @@ function findCasualTime(text){
   return null;
 }
 
+function findFreeLocation(text){
+  const venueRe = /(אולמי|אולם|מסעדה|מרכז אירועים|גני אירועים|גן אירועים|בית מלון|קאנטרי|צימר)\s*[״"]?[^\n]*/;
+  const m = text.match(venueRe);
+  if(!m) return null;
+  let seg = m[0];
+  seg = seg.split(/[.\n]|קבלת פנים|בשעה\s*\d/)[0];
+  seg = seg.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '');
+  seg = seg.trim().replace(/[,\s]+$/, '');
+  return seg ? { text: seg } : null;
+}
+
 function parsePastedText(){
   const text = pasteArea.value;
   if(!text.trim()){
@@ -413,10 +424,12 @@ function parsePastedText(){
   const titleLabelRaw = extractAfterLabel(text, ['כותרת']);
   const dateLabelRaw = extractAfterLabel(text, ['תאריך']);
   const timeLabelRaw = extractAfterLabel(text, ['שעה']);
-  const locationRaw = extractAfterLabel(text, ['מיקום']);
+  const locationLabelRaw = extractAfterLabel(text, ['מיקום']);
 
   let dateHit = (dateLabelRaw && findExplicitDate(dateLabelRaw)) || findExplicitDate(text) || findRelativeDate(text);
   let timeHit = (timeLabelRaw && findExplicitTime(timeLabelRaw)) || findExplicitTime(text) || findCasualTime(text);
+  const locationHit = locationLabelRaw ? { text: locationLabelRaw } : findFreeLocation(text);
+  const locationRaw = locationHit ? locationHit.text : '';
 
   let title = titleLabelRaw;
   if(!title){

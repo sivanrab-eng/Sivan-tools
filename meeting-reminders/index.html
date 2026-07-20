@@ -274,7 +274,8 @@
     </div>
 
     <div class="actions">
-      <button class="btn-primary" id="downloadBtn" disabled>הורידי ליומן (קובץ ICS)</button>
+      <button class="btn-primary" id="gcalBtn" disabled>הוסיפי ל-Google Calendar</button>
+      <button class="btn-secondary" id="downloadBtn" disabled>הורידי קובץ ICS (פגישה + 2 תזכורות)</button>
       <button class="btn-secondary" id="shareBtn" disabled>שתפי / פתחי ישירות</button>
     </div>
 
@@ -295,6 +296,7 @@ const dateEl = document.getElementById('date');
 const timeEl = document.getElementById('time');
 const locationEl = document.getElementById('location');
 const previewEl = document.getElementById('reminderPreview');
+const gcalBtn = document.getElementById('gcalBtn');
 const downloadBtn = document.getElementById('downloadBtn');
 const shareBtn = document.getElementById('shareBtn');
 const toastEl = document.getElementById('toast');
@@ -478,6 +480,7 @@ function getMeetingDate(){
 function updatePreview(){
   const meeting = getMeetingDate();
   const ready = meeting && titleEl.value.trim();
+  gcalBtn.disabled = !ready;
   downloadBtn.disabled = !ready;
   shareBtn.disabled = !ready;
 
@@ -543,6 +546,26 @@ function showToast(msg){
   toastEl.classList.add('show');
   setTimeout(() => toastEl.classList.remove('show'), 2200);
 }
+
+function gcalDate(d){
+  return `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
+}
+
+gcalBtn.addEventListener('click', () => {
+  const meeting = getMeetingDate();
+  const meetingEnd = new Date(meeting.getTime() + 60*60*1000);
+  const title = titleEl.value.trim() || 'פגישה';
+  const location = locationEl.value.trim();
+  const params = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: title,
+    dates: `${gcalDate(meeting)}/${gcalDate(meetingEnd)}`,
+    details: 'נוצר ע"י כלי פגישה + תזכורות',
+  });
+  if(location) params.set('location', location);
+  window.open('https://calendar.google.com/calendar/render?' + params.toString(), '_blank');
+  showToast('נפתח Google Calendar — לחצי שמור שם');
+});
 
 downloadBtn.addEventListener('click', () => {
   const ics = buildICS();

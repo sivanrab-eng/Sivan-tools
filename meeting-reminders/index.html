@@ -275,6 +275,8 @@
 
     <div class="actions">
       <button class="btn-primary" id="gcalBtn" disabled>הוסיפי ל-Google Calendar</button>
+      <button class="btn-secondary" id="gcalReminder24Btn" disabled>הוסיפי תזכורת יום לפני (24 שעות)</button>
+      <button class="btn-secondary" id="gcalReminder2Btn" disabled>הוסיפי תזכורת שעתיים לפני</button>
       <button class="btn-secondary" id="downloadBtn" disabled>הורידי קובץ ICS (פגישה + 2 תזכורות)</button>
       <button class="btn-secondary" id="shareBtn" disabled>שתפי / פתחי ישירות</button>
     </div>
@@ -297,6 +299,8 @@ const timeEl = document.getElementById('time');
 const locationEl = document.getElementById('location');
 const previewEl = document.getElementById('reminderPreview');
 const gcalBtn = document.getElementById('gcalBtn');
+const gcalReminder24Btn = document.getElementById('gcalReminder24Btn');
+const gcalReminder2Btn = document.getElementById('gcalReminder2Btn');
 const downloadBtn = document.getElementById('downloadBtn');
 const shareBtn = document.getElementById('shareBtn');
 const toastEl = document.getElementById('toast');
@@ -481,6 +485,8 @@ function updatePreview(){
   const meeting = getMeetingDate();
   const ready = meeting && titleEl.value.trim();
   gcalBtn.disabled = !ready;
+  gcalReminder24Btn.disabled = !ready;
+  gcalReminder2Btn.disabled = !ready;
   downloadBtn.disabled = !ready;
   shareBtn.disabled = !ready;
 
@@ -551,19 +557,40 @@ function gcalDate(d){
   return `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
 }
 
-gcalBtn.addEventListener('click', () => {
-  const meeting = getMeetingDate();
-  const meetingEnd = new Date(meeting.getTime() + 60*60*1000);
-  const title = titleEl.value.trim() || 'פגישה';
-  const location = locationEl.value.trim();
+function openGcalEvent(title, start, end, location){
   const params = new URLSearchParams({
     action: 'TEMPLATE',
     text: title,
-    dates: `${gcalDate(meeting)}/${gcalDate(meetingEnd)}`,
+    dates: `${gcalDate(start)}/${gcalDate(end)}`,
     details: 'נוצר ע"י כלי פגישה + תזכורות',
   });
   if(location) params.set('location', location);
   window.open('https://calendar.google.com/calendar/render?' + params.toString(), '_blank');
+}
+
+gcalBtn.addEventListener('click', () => {
+  const meeting = getMeetingDate();
+  const meetingEnd = new Date(meeting.getTime() + 60*60*1000);
+  const title = titleEl.value.trim() || 'פגישה';
+  openGcalEvent(title, meeting, meetingEnd, locationEl.value.trim());
+  showToast('נפתח Google Calendar — לחצי שמור שם');
+});
+
+gcalReminder24Btn.addEventListener('click', () => {
+  const meeting = getMeetingDate();
+  const start = new Date(meeting.getTime() - 24*60*60*1000);
+  const end = new Date(start.getTime() + 15*60*1000);
+  const title = `תזכורת: ${titleEl.value.trim() || 'פגישה'} (מחר)`;
+  openGcalEvent(title, start, end, '');
+  showToast('נפתח Google Calendar — לחצי שמור שם');
+});
+
+gcalReminder2Btn.addEventListener('click', () => {
+  const meeting = getMeetingDate();
+  const start = new Date(meeting.getTime() - 2*60*60*1000);
+  const end = new Date(start.getTime() + 15*60*1000);
+  const title = `תזכורת: ${titleEl.value.trim() || 'פגישה'} (בעוד שעתיים)`;
+  openGcalEvent(title, start, end, '');
   showToast('נפתח Google Calendar — לחצי שמור שם');
 });
 
